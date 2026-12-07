@@ -1,5 +1,7 @@
 package prodcons.v3;
 
+import java.util.Objects;
+
 public class Consumer extends Thread {
     Message msg;
     public ProdConsBuffer prodConsBuffer;
@@ -13,6 +15,10 @@ public class Consumer extends Thread {
             try {
                 msg = prodConsBuffer.get();
                 Thread.sleep(prodConsBuffer.consTime);
+                if(Objects.isNull(msg)){
+                    break;
+                }
+                
                 
             } catch (InterruptedException e){
 

@@ -1,6 +1,5 @@
 package prodcons.v1;
 
-import java.util.Objects;
 
 public class ProdConsBuffer implements IProdConsBuffer {
     public int nfull, nempty;
@@ -14,7 +13,7 @@ public class ProdConsBuffer implements IProdConsBuffer {
         this.prodTime = prodTime;
         this.minProd = minProd;
         this.maxProd = maxProd;
-        
+
         buff = new Message[bufSize];
         nempty = 0;
         nfull = bufSize;
@@ -22,31 +21,29 @@ public class ProdConsBuffer implements IProdConsBuffer {
 
     @Override
     public synchronized void put(Message m) throws InterruptedException {
-        while (nfull == 0){
-            System.out.println("Produtor: " + m.prodId + ". Aguardando");
+        while (nfull == 0) {
             wait();
         }
         buff[in] = m;
         in = (in + 1) % buff.length;
         nempty++;
         nfull--;
-        System.out.println("Produtor: " + m.prodId + ". Produziu msg");
+        System.out.println("Producteur " + m.prodId + " : a produit le message " + m.seq);
         printBuff();
         notifyAll();
     }
 
     @Override
     public synchronized Message get() throws InterruptedException {
-        while (nempty == 0){
-            System.out.println("Consumidor aguardando ");
-            wait(); // aqui a thread atual solta o lock. quando alguem chama notify, ele pega o lock de novo
+        while (nempty == 0) {
+            wait();
         }
         Message msg = buff[out];
         buff[out] = null;
         out = (out + 1) % buff.length;
         nfull++;
         nempty--;
-        System.out.println("Consumidor consumiu : " + msg.seq);
+        System.out.println("Consommateur : a consommé le message " + msg.seq);
         printBuff();
         notifyAll();
         return msg;
@@ -64,18 +61,28 @@ public class ProdConsBuffer implements IProdConsBuffer {
     }
 
     public void printBuff() {
-        System.out.println("------------ Buffer -----------");
-        for (Message o : buff) {
-            if (!Objects.isNull(o)) {
-                System.out.println("seq: " + o.seq);
-                System.out.println("prodId: " + o.prodId);
-            } else {
-                System.out.println("seq: empty");
-                System.out.println("prodId: empty");
-            }
-        }
+        String sep = "+------+--------+-------+----------+\n";
+        StringBuilder sb = new StringBuilder();
 
-        System.out.println("---------------------------");
+        sb.append("Buffer (").append(nempty).append("/").append(buff.length).append(")\n");
+        sb.append(sep);
+        sb.append(String.format("| %-4s | %-6s | %-5s | %-8s |\n", "Case", "ProdId", "Seq", "Pointeur"));
+        sb.append(sep);
+
+        for (int i = 0; i < buff.length; i++) {
+            Message m = buff[i];
+            String ptr = (i == in && i == out) ? "IN / OUT"
+                    : (i == in) ? "IN"
+                            : (i == out) ? "OUT" : "";
+            sb.append(String.format("| %-4d | %-6s | %-5s | %-8s |\n",
+                    i,
+                    m == null ? "-" : String.valueOf(m.prodId),
+                    m == null ? "-" : String.valueOf(m.seq),
+                    ptr));
+        }
+        sb.append(sep);
+
+        System.out.print(sb);
     }
 
 }

@@ -10,8 +10,9 @@ public class ProdConsBuffer implements IProdConsBuffer{
     public int buffSize;
     public int consTime, prodTime, minProd, maxProd;
     public Message[] buffer;
+    public boolean productionFinished = false;
 
-    public int in, out;
+    public int out, in;
 
     public ProdConsBuffer(int buffSize, int consTime, int prodTime, int minProd, int maxProd) {
         this.buffer = new Message[buffSize];
@@ -25,8 +26,8 @@ public class ProdConsBuffer implements IProdConsBuffer{
         this.minProd = minProd;
         this.maxProd = maxProd;
 
-        in = 0;
         out = 0;
+        in = 0;
     }
 
     @Override
@@ -34,8 +35,8 @@ public class ProdConsBuffer implements IProdConsBuffer{
         notFull.acquire(); // await here untill the buffer is not full
         mutex.acquire(); 
         
-        buffer[out] = m;
-        out = (out + 1) % buffSize;
+        buffer[in] = m;
+        in = (in + 1) % buffSize;
         System.out.println("Producteur >>");
         printBuff();
         mutex.release();
@@ -44,11 +45,20 @@ public class ProdConsBuffer implements IProdConsBuffer{
 
     @Override
     public Message get() throws InterruptedException {
+        System.out.println("Consomatteur entering get (waiting) <");
         notEmpty.acquire();
         mutex.acquire();
-        Message msg = buffer[in];
-        buffer[in] = null;
-        in = (in + 1) % buffSize;
+        if(nmsg() == 0 && productionFinished == true){
+            mutex.release();
+            notEmpty.release();
+            return null;
+        }
+        System.out.println("Consomatteur entering get (waited) <");
+        Message msg = buffer[out];
+        System.out.println(msg);
+
+        buffer[out] = null;
+        out = (out + 1) % buffSize;
         System.out.println("Consomateur >>");
         printBuff();
         mutex.release();
@@ -58,12 +68,17 @@ public class ProdConsBuffer implements IProdConsBuffer{
 
     @Override
     public int nmsg() {
-        throw new UnsupportedOperationException("Unimplemented method 'nmsg'");
+        return notEmpty.availablePermits();
     }
 
     @Override
     public int totmsg() {
         throw new UnsupportedOperationException("Unimplemented method 'totmsg'");
+    }
+
+    public void finishProduction(){
+        productionFinished = true;
+        notEmpty.release();
     }
 
     public void printBuff(){

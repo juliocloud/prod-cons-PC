@@ -44,12 +44,15 @@ public class TestProdCons {
             producers[i].start();
         }
 
+        for(Producer p : producers) {
+            p.join();
+        }
+
+        prodConsBuffer.finishProduction();
+
         for(Consumer c : consumers) {
             c.join();
         }
         
-        for(Producer p : producers) {
-            p.join();
-        }
     }
 }

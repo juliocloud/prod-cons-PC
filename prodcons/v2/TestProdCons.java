@@ -24,6 +24,7 @@ public class TestProdCons {
     }
 
     public void run() throws InterruptedException {
+        System.out.println(">>>>");
         System.out.println("Creating consumers producers");
         Consumer[] consumers = new Consumer[nCons];
         Producer[] producers = new Producer[nProd];
@@ -38,12 +39,15 @@ public class TestProdCons {
             p.start();
         }
 
+
+        System.out.println("Finished production >>>>>>");
         for (int i = 0; i < nProd; i++) {
             producers[i].join();
         }
 
-        System.out.println("Finieshed");
         prodConsBuffer.finishProduction();
+        System.out.println("Finieshed");
+
 
         for(int i = 0; i < nCons; i++){
             consumers[i].join();

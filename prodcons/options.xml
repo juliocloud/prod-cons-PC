@@ -4,8 +4,8 @@
     <entry key="nProd">12</entry>
     <entry key="nCons">4</entry>
     <entry key="bufSz">5</entry>
-    <entry key="prodTime">1000</entry>
-    <entry key="consTime">1000</entry>
+    <entry key="prodTime">900</entry>
+    <entry key="consTime">900</entry>
     <entry key="minProd">1</entry>
     <entry key="maxProd">10</entry>
 </properties>
