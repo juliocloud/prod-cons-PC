@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-    <entry key="nProd">12</entry>
-    <entry key="nCons">4</entry>
-    <entry key="bufSz">5</entry>
-    <entry key="prodTime">900</entry>
-    <entry key="consTime">900</entry>
-    <entry key="minProd">1</entry>
-    <entry key="maxProd">10</entry>
+<entry key="nProd">10</entry>
+<entry key="nCons">5</entry>
+<entry key="bufSz">4</entry>
+<entry key="prodTime">50</entry>
+<entry key="consTime">20</entry>
+<entry key="minProd">3</entry>
+<entry key="maxProd">6</entry>
+<entry key="minMsgCons">5</entry>
+<entry key="maxMsgCons">10</entry>
 </properties>
